@@ -1,7 +1,9 @@
 import { createProductSchema } from "../schemas/product.schema";
 
-const API_URL = "http://localhost:4000/products";
+// const API_URL = "http://localhost:4000/products";
 // const API_URL = "https://ug4jqnv8t.localto.net/products";
+const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:4000';
+const API_URL = `${API_BASE}/products`;
 
 export const fetchProducts = async () => {
   const res = await fetch(API_URL);

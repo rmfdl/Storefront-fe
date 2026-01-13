@@ -15,6 +15,8 @@ interface ProductTableProps {
   onReload: () => void;
 }
 
+const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:4000';
+
 const ProductTable = ({ products, onEdit, onReload }: ProductTableProps) => {
   const handleDelete = async (id: string) => {
     try {
@@ -49,7 +51,7 @@ const ProductTable = ({ products, onEdit, onReload }: ProductTableProps) => {
             <tr key={product._id}>
               <td className="border p-2">
                 <img
-                  src={`http://localhost:4000/uploads/${product.image}`}
+                  src={`${API_BASE}/uploads/${product.image}`}
                   className="w-16 h-16 object-cover rounded"
                   alt={product.name}
                   onError={(e) =>

@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
+// import api from '../services/api';
 
 interface AuthContextType {
   isLoggedIn: boolean;
@@ -9,8 +10,10 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-const API_BASE = 'http://localhost:4000';
+
+// const API_BASE = 'http://localhost:4000';
 // const API_BASE = 'https://ug4jqnv8t.localto.net';
+const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:4000';
 
 const defaultFetchOptions: RequestInit = { credentials: 'include' };
 

@@ -32,14 +32,13 @@ const AdminDashboard = () => {
       <div className="flex justify-between items-center my-4 gap-4">
         <div className="flex gap-4">
           <input
-            ref={searchInputRef}  // Tambah ref
+            ref={searchInputRef}
             type="text"
             placeholder="Cari produk..."
             value={search}
             onChange={(e) => {
               setSearch(e.target.value);
               setPage(1); // Reset ke page 1 saat search
-              // Focus kembali ke input setelah re-render
               setTimeout(() => searchInputRef.current?.focus(), 0);
             }}
             className="border px-4 py-2 rounded w-64"
@@ -54,13 +53,13 @@ const AdminDashboard = () => {
             className="border px-4 py-2 rounded"
           >
             <option value="">Semua Kategori</option>
+            <option value="Free Courses">Free Courses</option>
             <option value="Scholarship Mentoring">Scholarship Mentoring</option>
             <option value="TOEFL/IELTS">TOEFL/IELTS</option>
             <option value="Grammar">Grammar</option>
             <option value="Convo">Convo</option>
             <option value="English for Specific Purpose">English for Specific Purpose</option>
             <option value="Scholarship Support Service">Scholarship Support Service</option>
-            <option value="Free Course">Free Courses</option>
             <option value="Product Digital">Product Digital</option>
           </select>
         </div>
@@ -70,7 +69,7 @@ const AdminDashboard = () => {
             setSelectedProduct(null);
             setModalOpen(true);
           }}
-          className="bg-linear-to-r from-[#2E6E7B] to-[#1A8E9A] text-white px-4 py-2 rounded"
+          className="bg-linear-to-r from-[#2E6E7B] to-[#1A8E9A] hover:from-[#154f55] hover:to-[#0f6b72] text-white px-4 py-2 rounded shadow-sm hover:shadow-lg transition-transform transition-colors duration-150 ease-in-out transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-[#1A8E9A]"
         >
           + Tambah Produk
         </button>

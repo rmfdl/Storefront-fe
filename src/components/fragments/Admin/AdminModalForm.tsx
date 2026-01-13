@@ -3,6 +3,7 @@ import { createProduct, updateProduct } from "../../../services/product";
 import { createProductSchema, categories } from "../../../schemas/product.schema";
 import { z } from "zod";
 
+const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:4000';
 interface Product {
   _id: string;
   name: string;
@@ -39,7 +40,7 @@ const AdminModalForm = ({
       setCategory(product.category);
       setPrice(product.price);
       setDescription(product.description);
-      setPreview(`http://localhost:4000/uploads/${product.image}`);
+      setPreview(`${API_BASE}/uploads/${product.image}`);
       // Image tidak di-set ulang (asumsi tidak edit image, atau handle jika perlu)
     } else {
       // Reset untuk tambah baru
