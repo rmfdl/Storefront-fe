@@ -13,10 +13,10 @@ export default defineConfig({
       'wo9hhkufr.localto.net',
       'localhost'
     ],
-    // Proxy untuk API calls
+    // Proxy untuk API calls (hanya untuk dev)
     proxy: {
       '/api': {
-        target: 'https://ug4jqnv8t.localto.net:4000',
+        target: 'https://ug4jqnv8t.localto.net',
         changeOrigin: true,
         secure: false,
       }
@@ -26,5 +26,14 @@ export default defineConfig({
     alias: {
       '@/': '/src/',
     },
+  },
+  // Tambah build config untuk production
+  build: {
+    outDir: 'dist',
+    sourcemap: false, // Disable untuk production
+  },
+  // Environment variables
+  define: {
+    __APP_VERSION__: JSON.stringify(process.env.npm_package_version),
   },
 })

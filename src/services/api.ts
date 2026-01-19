@@ -1,129 +1,130 @@
-// services/api.ts
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:4000';
+// // may use later for better api management
 
-class ApiClient {
-  private async request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
-    const defaultHeaders = {
-      'Content-Type': 'application/json',
-      ...options.headers,
-    };
+// const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:4000';
 
-    // Remove Content-Type for FormData
-    const isFormData = options.body instanceof FormData;
-    if (isFormData) {
-      delete defaultHeaders['Content-Type'];
-    }
+// class ApiClient {
+//   private async request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
+//     const defaultHeaders = {
+//       'Content-Type': 'application/json',
+//       ...options.headers,
+//     };
 
-    const response = await fetch(`${API_BASE}${endpoint}`, {
-      ...options,
-      credentials: 'include',
-      headers: defaultHeaders,
-    });
+//     // Remove Content-Type for FormData
+//     const isFormData = options.body instanceof FormData;
+//     if (isFormData) {
+//       delete defaultHeaders['Content-Type'];
+//     }
 
-    if (!response.ok) {
-      const error = await response.json().catch(() => ({ 
-        message: `HTTP ${response.status}: ${response.statusText}` 
-      }));
-      throw new Error(error.message || 'Request failed');
-    }
+//     const response = await fetch(`${API_BASE}${endpoint}`, {
+//       ...options,
+//       credentials: 'include',
+//       headers: defaultHeaders,
+//     });
 
-    return response.json();
-  }
+//     if (!response.ok) {
+//       const error = await response.json().catch(() => ({ 
+//         message: `HTTP ${response.status}: ${response.statusText}` 
+//       }));
+//       throw new Error(error.message || 'Request failed');
+//     }
 
-  // ========== AUTH METHODS ==========
-  async checkAuth() {
-    return this.request<{ message: string; user: any }>('/auth/check');
-  }
+//     return response.json();
+//   }
 
-  async login(email: string, password: string) {
-    return this.request<{ message: string }>('/auth/login', {
-      method: 'POST',
-      body: JSON.stringify({ email, password }),
-    });
-  }
+//   // ========== AUTH METHODS ==========
+//   async checkAuth() {
+//     return this.request<{ message: string; user: any }>('/auth/check');
+//   }
 
-  async logout() {
-    return this.request<{ message: string }>('/auth/logout', {
-      method: 'POST',
-    });
-  }
+//   async login(email: string, password: string) {
+//     return this.request<{ message: string }>('/auth/login', {
+//       method: 'POST',
+//       body: JSON.stringify({ email, password }),
+//     });
+//   }
 
-  // ========== PRODUCT METHODS ==========
-  // PUBLIC endpoints
-  async getProducts() {
-    return this.request<any[]>('/products');
-  }
+//   async logout() {
+//     return this.request<{ message: string }>('/auth/logout', {
+//       method: 'POST',
+//     });
+//   }
 
-  async getProductById(id: string) {
-    return this.request<any>(`/products/${id}`);
-  }
+//   // ========== PRODUCT METHODS ==========
+//   // PUBLIC endpoints
+//   async getProducts() {
+//     return this.request<any[]>('/products');
+//   }
 
-  // ADMIN endpoints
-  async getAdminProducts(params: {
-    page?: number;
-    limit?: number;
-    search?: string;
-    category?: string;
-  }) {
-    const query = new URLSearchParams();
+//   async getProductById(id: string) {
+//     return this.request<any>(`/products/${id}`);
+//   }
+
+//   // ADMIN endpoints
+//   async getAdminProducts(params: {
+//     page?: number;
+//     limit?: number;
+//     search?: string;
+//     category?: string;
+//   }) {
+//     const query = new URLSearchParams();
     
-    if (params.page) query.append('page', params.page.toString());
-    if (params.limit) query.append('limit', params.limit.toString());
-    if (params.search) query.append('search', params.search);
-    if (params.category) query.append('category', params.category);
+//     if (params.page) query.append('page', params.page.toString());
+//     if (params.limit) query.append('limit', params.limit.toString());
+//     if (params.search) query.append('search', params.search);
+//     if (params.category) query.append('category', params.category);
 
-    return this.request<{
-      products: any[];
-      totalPages: number;
-      currentPage: number;
-    }>(`/products/admin?${query.toString()}`);
-  }
+//     return this.request<{
+//       products: any[];
+//       totalPages: number;
+//       currentPage: number;
+//     }>(`/products/admin?${query.toString()}`);
+//   }
 
-  async createProduct(data: {
-    name: string;
-    category: string;
-    price: number;
-    description: string;
-    image: File;
-  }) {
-    const formData = new FormData();
-    formData.append('name', data.name);
-    formData.append('category', data.category);
-    formData.append('price', data.price.toString());
-    formData.append('description', data.description);
-    formData.append('image', data.image);
+//   async createProduct(data: {
+//     name: string;
+//     category: string;
+//     price: number;
+//     description: string;
+//     image: File;
+//   }) {
+//     const formData = new FormData();
+//     formData.append('name', data.name);
+//     formData.append('category', data.category);
+//     formData.append('price', data.price.toString());
+//     formData.append('description', data.description);
+//     formData.append('image', data.image);
 
-    return this.request<any>('/products', {
-      method: 'POST',
-      body: formData,
-    });
-  }
+//     return this.request<any>('/products', {
+//       method: 'POST',
+//       body: formData,
+//     });
+//   }
 
-  async updateProduct(id: string, data: {
-    name: string;
-    category: string;
-    price: number;
-    description: string;
-    image?: File;
-  }) {
-    const formData = new FormData();
-    formData.append('name', data.name);
-    formData.append('category', data.category);
-    formData.append('price', data.price.toString());
-    formData.append('description', data.description);
-    if (data.image) formData.append('image', data.image);
+//   async updateProduct(id: string, data: {
+//     name: string;
+//     category: string;
+//     price: number;
+//     description: string;
+//     image?: File;
+//   }) {
+//     const formData = new FormData();
+//     formData.append('name', data.name);
+//     formData.append('category', data.category);
+//     formData.append('price', data.price.toString());
+//     formData.append('description', data.description);
+//     if (data.image) formData.append('image', data.image);
 
-    return this.request<any>(`/products/${id}`, {
-      method: 'PUT',
-      body: formData,
-    });
-  }
+//     return this.request<any>(`/products/${id}`, {
+//       method: 'PUT',
+//       body: formData,
+//     });
+//   }
 
-  async deleteProduct(id: string) {
-    return this.request<{ message: string }>(`/products/${id}`, {
-      method: 'DELETE',
-    });
-  }
-}
+//   async deleteProduct(id: string) {
+//     return this.request<{ message: string }>(`/products/${id}`, {
+//       method: 'DELETE',
+//     });
+//   }
+// }
 
-export const api = new ApiClient();
+// export const api = new ApiClient();

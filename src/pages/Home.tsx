@@ -35,7 +35,7 @@ export default function Home() {
       filtered = filtered.filter((product) => product.category === activeCategory);
     }
 
-    // Filter berdasarkan search (nama atau deskripsi, case-insensitive)
+    // Filter berdasarkan search 
     if (searchQuery) {
       filtered = filtered.filter((product) =>
         product.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -55,26 +55,26 @@ export default function Home() {
   };
 
   return (
-    <div className="w-full px-20 lg:px-30">
+    <div className="w-full px-4 sm:px-10 md:px-20 lg:px-30">
       <HeroBanner />
-      <div className="w-full py-8 bg-white shadow-sm">
+      <div className="w-full py-4 sm:py-8 bg-white shadow-sm">
         <CategoryFilter
           onCategoryChange={handleCategoryChange}
           onSearchChange={handleSearchChange}
         />
-        <div className="mb-10 py-8">
+        <div className="mb-6 sm:mb-10 py-4 sm:py-8">  
           <ProductList products={filteredProducts} loading={loading} error={error} />
         </div>
       </div>
-      <section className="bg-[#336F7A] text-white text-center py-16 px-10">
-        <h2 className="text-3xl font-bold mb-4">Kontak Admin</h2>
-        <p className="mb-6 text-gray-300">
+      <section className="bg-[#336F7A] text-white text-center py-8 sm:py-16 px-4 sm:px-10">  
+        <h2 className="text-2xl sm:text-3xl font-bold mb-4">Kontak Admin</h2>
+        <p className="mb-6 text-gray-300 text-sm sm:text-base">
           Hubungi kami kapan saja melalui WhatsApp.
         </p>
         <a
           href="https://wa.me/6282324433012"
           target="_blank"
-          className="bg-green-500 px-6 py-3 rounded-lg hover:bg-green-600 transition"
+          className="bg-green-500 px-4 sm:px-6 py-2 sm:py-3 rounded-lg hover:bg-green-600 transition text-sm sm:text-base"
         >
           Hubungi Kami
         </a>

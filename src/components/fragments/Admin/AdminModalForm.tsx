@@ -4,6 +4,7 @@ import { createProductSchema, categories } from "../../../schemas/product.schema
 import { z } from "zod";
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:4000';
+
 interface Product {
   _id: string;
   name: string;
@@ -17,12 +18,12 @@ const AdminModalForm = ({
   isOpen,
   onClose,
   onSaved,
-  product,  // Prop untuk edit (optional)
+  product,
 }: {
   isOpen: boolean;
   onClose: () => void;
   onSaved: () => void;
-  product?: Product | null;  // Null untuk tambah baru
+  product?: Product | null;
 }) => {
   if (!isOpen) return null;
 
@@ -41,9 +42,7 @@ const AdminModalForm = ({
       setPrice(product.price);
       setDescription(product.description);
       setPreview(`${API_BASE}/uploads/${product.image}`);
-      // Image tidak di-set ulang (asumsi tidak edit image, atau handle jika perlu)
     } else {
-      // Reset untuk tambah baru
       setName("");
       setCategory("");
       setPrice("");
@@ -57,7 +56,7 @@ const AdminModalForm = ({
     e.preventDefault();
     setErrors([]);
 
-    if (!image && !product) {  // Image wajib untuk tambah baru, opsional untuk edit
+    if (!image && !product) {
       setErrors(["Image is required for new products"]);
       return;
     }
@@ -68,24 +67,23 @@ const AdminModalForm = ({
         category,
         price: Number(price),
         description,
-        image: image || undefined,  // Undefined jika tidak ada
+        image: image || undefined,
       };
 
       createProductSchema.omit({ image: true }).parse(data);
 
       if (product) {
-        // Edit produk
         await updateProduct(product._id, data);
       } else {
-        // Tambah produk baru
-        await createProduct(data);
+        // image is required for new products (checked above), assert non-null for create
+        await createProduct({ ...data, image: image! });
       }
 
-      onSaved();  // Reload data
-      onClose();  // Tutup modal
+      onSaved();
+      onClose();
     } catch (err) {
       if (err instanceof z.ZodError) {
-        setErrors(err.errors.map((e) => e.message));
+        setErrors(err.issues.map((issue: z.ZodIssue) => issue.message));
       } else {
         setErrors(["Failed to save product"]);
       }
@@ -93,8 +91,8 @@ const AdminModalForm = ({
   };
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex justify-center items-center z-50">
-      <div className="bg-white rounded-lg shadow-lg w-[420px] relative p-6">
+    <div className="fixed inset-0 bg-black/50 flex justify-center items-center z-50 p-4">  {/* Padding untuk mobile */}
+      <div className="bg-white rounded-lg shadow-lg w-full max-w-sm sm:max-w-md md:max-w-lg lg:max-w-xl relative p-4 sm:p-6">  {/* Width responsive */}
         <button
           onClick={onClose}
           className="absolute top-3 right-3 text-gray-500 hover:text-black text-xl"
@@ -102,7 +100,7 @@ const AdminModalForm = ({
           ✕
         </button>
 
-        <h2 className="text-xl font-semibold mb-4">
+        <h2 className="text-lg sm:text-xl font-semibold mb-4">  {/* Text responsive */}
           {product ? "Edit Produk" : "Tambah Produk"}
         </h2>
 
@@ -117,7 +115,7 @@ const AdminModalForm = ({
         <form className="space-y-4" onSubmit={handleSubmit}>
           <input
             type="text"
-            className="w-full border p-2 rounded"
+            className="w-full border p-2 rounded text-sm sm:text-base"  
             placeholder="Nama Produk"
             value={name}
             onChange={(e) => setName(e.target.value)}
@@ -125,7 +123,7 @@ const AdminModalForm = ({
           />
 
           <select
-            className="w-full border p-2 rounded"
+            className="w-full border p-2 rounded text-sm sm:text-base"
             value={category}
             onChange={(e) => setCategory(e.target.value)}
             required
@@ -140,7 +138,7 @@ const AdminModalForm = ({
 
           <input
             type="number"
-            className="w-full border p-2 rounded"
+            className="w-full border p-2 rounded text-sm sm:text-base"
             placeholder="Harga Produk"
             value={price}
             onChange={(e) => setPrice(e.target.value ? Number(e.target.value) : "")}
@@ -148,7 +146,7 @@ const AdminModalForm = ({
           />
 
           <textarea
-            className="w-full border p-2 rounded"
+            className="w-full border p-2 rounded text-sm sm:text-base"
             placeholder="Deskripsi Produk"
             value={description}
             onChange={(e) => setDescription(e.target.value)}
@@ -164,17 +162,18 @@ const AdminModalForm = ({
               setImage(file);
               setPreview(URL.createObjectURL(file));
             }}
+            className="w-full text-sm sm:text-base"
           />
 
           {preview && (
             <img
               src={preview}
               alt="Preview"
-              className="w-full h-40 object-cover object-top rounded mb-3"
+              className="w-full h-32 sm:h-40 object-cover object-top rounded mb-3" 
             />
           )}
 
-          <button className="bg-green-600 text-white w-full py-2 rounded">
+          <button className="bg-teal-700 text-white w-full py-2 rounded text-sm sm:text-base hover:bg-teal-600">  
             {product ? "Update" : "Simpan"}
           </button>
         </form>
